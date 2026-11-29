@@ -1,0 +1,17 @@
+name: FTP probe (temporary)
+on:
+  push:
+    branches: [ftp-probe]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: List FTP layout (read-only)
+        env:
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          U='u402447732'; H='145.79.9.222'
+          for p in "" "domains/" "domains/amiteshray.com/" "domains/amiteshray.com/public_html/" "public_html/"; do
+            echo "=== /$p ==="
+            curl -sS --ssl-reqd --insecure --max-time 30 --list-only -u "$U:$FTP_PASSWORD" "ftp://$H/$p" 2>&1 | head -40
+          done
