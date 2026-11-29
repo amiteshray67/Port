@@ -1,0 +1,69 @@
+name: Preview branch
+
+# WhatsApp site-editor branches (wa/...) are published to amiteshray.com/_preview/<branch>/ for review.
+# Deleting the branch (after "ship" or "discard") removes the preview.
+on:
+  push:
+    branches: ['wa/**']
+  delete:
+
+concurrency:
+  group: preview-${{ github.event.ref }}
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage preview
+        run: |
+          NAME=$(echo "${GITHUB_REF_NAME}" | tr '/' '-')
+          echo "NAME=$NAME" >> $GITHUB_ENV
+          mkdir -p ../pv/_preview/$NAME
+          rsync -a ./ ../pv/_preview/$NAME/ \
+            --exclude='.git*' --exclude='node_modules' \
+            --exclude='/readme.md' --exclude='/temp_changes.html' \
+            --exclude='/studyhub/assets/notes/*.pdf' --exclude='/studyhub/assets/notes/*.jpg' \
+            --exclude='/studyhub/assets/seed_explainers.js' \
+            --exclude='/studyhub/cfa-l3/sync_data' --exclude='/studyhub/cfa-l3/sync.php' \
+            --exclude='/.agents' --exclude='/.claude'
+          printf 'Header set X-Robots-Tag "noindex, nofollow"\nOptions -Indexes\n' > ../pv/_preview/.htaccess
+      - name: Upload preview via FTPS
+        env:
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          sudo apt-get install -y -qq lftp > /dev/null
+          lftp -u "u402447732,$FTP_PASSWORD" ftp://145.79.9.222 <<EOF
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ftp:passive-mode true
+          set ssl:verify-certificate no
+          set net:timeout 30
+          set net:max-retries 6
+          set net:reconnect-interval-base 5
+          mirror -R --parallel=1 ../pv /domains/amiteshray.com/public_html
+          bye
+          EOF
+          echo "Preview: https://amiteshray.com/_preview/$NAME/"
+
+  cleanup:
+    if: github.event_name == 'delete' && github.event.ref_type == 'branch' && startsWith(github.event.ref, 'wa/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove preview
+        env:
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          REF: ${{ github.event.ref }}
+        run: |
+          NAME=$(echo "$REF" | tr '/' '-')
+          case "$NAME" in wa-*) ;; *) echo "refusing"; exit 1;; esac
+          sudo apt-get install -y -qq lftp > /dev/null
+          lftp -u "u402447732,$FTP_PASSWORD" ftp://145.79.9.222 <<EOF
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate no
+          rm -r -f /domains/amiteshray.com/public_html/_preview/$NAME
+          bye
+          EOF

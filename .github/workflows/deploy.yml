@@ -22,7 +22,7 @@ jobs:
             --exclude='/studyhub/assets/notes/*.pdf' --exclude='/studyhub/assets/notes/*.jpg' \
             --exclude='/studyhub/assets/seed_explainers.js' \
             --exclude='/studyhub/cfa-l3/sync_data' \
-            --exclude='/.agents' --exclude='/.claude'
+            --exclude='/.agents' --exclude='/.claude' --exclude='/_preview'
           find ../site -type f | wc -l
 
       - name: Deploy via FTPS (lftp)
