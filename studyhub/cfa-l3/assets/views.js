@@ -137,7 +137,7 @@ function ethGuess(g) {
 const BOXES = [1, 3, 7, 16, 35];
 function addError(e) {
   const all = LS.get(K.err, []), today = isoOf(todayMs());
-  all.push({ id: Date.now() + Math.random(), date: today, t: e.t, lm: e.lm || null, desc: e.desc, cause: e.cause || '', box: 0, due: isoOf(todayMs() + DAY), mastered: false });
+  all.push({ id: Date.now() + Math.random(), date: today, t: e.t, lm: e.lm || null, desc: e.desc, cause: e.cause || '', box: 0, due: isoOf(todayMs() + DAY), mastered: false, tricky: !!e.tricky, src: e.src || 'hub' });
   LS.set(K.err, all);
 }
 let erFilter = UI.get('erFilter', 'due');
@@ -147,15 +147,26 @@ function renderErrors() {
   $('er-t').innerHTML = topicOptions('aa');
   const due = all.filter(e => !e.mastered && e.due <= today).length, open = all.filter(e => !e.mastered).length;
   $('er-sum').textContent = due + ' due today · ' + open + ' open · ' + (all.length - open) + ' mastered';
-  $('er-chips').innerHTML = [['due', 'Due today'], ['open', 'All open'], ['mastered', 'Mastered']].map(x => '<button class="chip" aria-pressed="' + (erFilter === x[0]) + '" onclick="erSet(\'' + x[0] + '\')">' + x[1] + '</button>').join('');
-  const fil = all.filter(e => erFilter === 'due' ? !e.mastered && e.due <= today : erFilter === 'open' ? !e.mastered : e.mastered).sort((a, b) => a.due < b.due ? -1 : 1);
-  $('er-list').innerHTML = fil.map(e => '<div class="er" style="--c:' + topic(e.t).color + '"><div><b>' + esc(topic(e.t).short) + (e.lm ? ' · LM ' + e.lm : '') + '</b> <span class="mut">logged ' + e.date + ' · box ' + (e.box + 1) + '/5 · next ' + e.due + '</span></div><div>' + esc(e.desc) + '</div>' + (e.cause ? '<div class="mut">Cause: ' + esc(e.cause) + '</div>' : '') +
+  $('er-chips').innerHTML = [['due', 'Due today'], ['open', 'All open'], ['tricky', 'Tricky (' + all.filter(e => e.tricky && !e.mastered).length + ')'], ['mastered', 'Mastered']].map(x => '<button class="chip" aria-pressed="' + (erFilter === x[0]) + '" onclick="erSet(\'' + x[0] + '\')">' + x[1] + '</button>').join('');
+  const fil = all.filter(e => erFilter === 'due' ? !e.mastered && e.due <= today : erFilter === 'open' ? !e.mastered : erFilter === 'tricky' ? e.tricky && !e.mastered : e.mastered).sort((a, b) => a.due < b.due ? -1 : 1);
+  $('er-list').innerHTML = fil.map(e => '<div class="er" style="--c:' + topic(e.t).color + '"><div><b>' + esc(topic(e.t).short) + (e.lm ? ' · LM ' + e.lm : '') + '</b>' + (e.tricky ? ' <span class="pill" title="Marked tricky">⚑ Tricky</span>' : '') + (e.src === 'voice' ? ' <span class="mut" title="Logged by voice">🎙</span>' : '') + ' <span class="mut">logged ' + e.date + ' · box ' + (e.box + 1) + '/5 · next ' + e.due + '</span></div><div>' + esc(e.desc) + '</div>' + (e.cause ? '<div class="mut">Cause: ' + esc(e.cause) + '</div>' : '') +
     (e.mastered ? '<button class="mini" onclick="erAct(\'' + e.id + '\',\'reopen\')">Reopen</button>' : '<div class="row"><button class="mini ok" onclick="erAct(\'' + e.id + '\',\'got\')">Got it right</button><button class="mini no" onclick="erAct(\'' + e.id + '\',\'miss\')">Missed again</button><button class="mini" onclick="erAct(\'' + e.id + '\',\'del\')">Delete</button></div>') + '</div>').join('') || '<div class="note">Nothing here. Log every wrong answer with its cause, then review it on schedule.</div>';
+}
+let erVoiceUsed = false, erRec = null;
+function erDictate(target) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition, b = $('er-mic-' + target);
+  if (!SR) { b.title = 'Voice dictation needs Chrome or Edge'; b.textContent = '🎙 Not supported here'; return; }
+  if (erRec) { erRec.stop(); return; }
+  erRec = new SR(); erRec.lang = 'en-IN'; erRec.interimResults = false; b.textContent = '⏹ Listening…';
+  erRec.onresult = ev => { const t = Array.from(ev.results).map(r => r[0].transcript).join(' ').trim(), el = $(target === 'd' ? 'er-d' : 'er-c'); el.value = (el.value ? el.value + ' ' : '') + t; erVoiceUsed = true; };
+  erRec.onend = () => { erRec = null; b.textContent = '🎙 Dictate'; };
+  erRec.onerror = () => { erRec = null; b.textContent = '🎙 Dictate'; };
+  erRec.start();
 }
 function erAdd() {
   const d = $('er-d').value.trim(); if (!d) return;
-  addError({ t: $('er-t').value, lm: parseInt($('er-lm').value) || null, desc: d, cause: $('er-c').value.trim() });
-  ['er-d', 'er-lm', 'er-c'].forEach(i => $(i).value = ''); renderErrors();
+  addError({ t: $('er-t').value, lm: parseInt($('er-lm').value) || null, desc: d, cause: $('er-c').value.trim(), tricky: $('er-k').checked, src: erVoiceUsed ? 'voice' : 'hub' });
+  erVoiceUsed = false; $('er-k').checked = false; ['er-d', 'er-lm', 'er-c'].forEach(i => $(i).value = ''); renderErrors();
 }
 function erAct(id, a) {
   let all = LS.get(K.err, []); const e = all.find(x => String(x.id) === String(id)); if (!e) return;
