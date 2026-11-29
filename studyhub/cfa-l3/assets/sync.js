@@ -81,7 +81,7 @@ function afterApply(changed) {
   if (!changed.length) return;
   document.querySelectorAll('iframe.fr').forEach(f => { if (f.getAttribute('src') && f.contentWindow) { try { f.contentWindow.location.reload(); } catch (e) {} } });
   const act = document.querySelector('.view.active'), v = act && act.id.slice(2);
-  if (['dashboard', 'plan', 'syllabus', 'errors', 'sessions', 'ethics'].includes(v)) VIEWS[v]();
+  if (['start', 'dashboard', 'plan', 'syllabus', 'errors', 'sessions', 'ethics'].includes(v)) VIEWS[v]();
 }
 function schedulePush() { if (!SYNC.code) return; clearTimeout(SYNC.timer); SYNC.timer = setTimeout(syncNow, 4000); }
 
