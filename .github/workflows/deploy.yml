@@ -22,7 +22,6 @@ jobs:
           # Correct web root on Hostinger — previous /public_html/ was wrong and deployed to FTP home dir
           server-dir: /domains/amiteshray.com/public_html/
           protocol: ftps
-          dry-run: true   # TEMPORARY: verify login and target folder before real upload
           port: 21
           timeout: 120000
           exclude: |
