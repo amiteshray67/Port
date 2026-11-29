@@ -13,33 +13,32 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Deploy via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      - name: Stage site files
+        run: |
+          # Same exclusions as before. Large notes/PDFs and the 12MB seed file are deployed by hand.
+          rsync -a ./ ../site/ \
+            --exclude='.git*' --exclude='node_modules' \
+            --exclude='/readme.md' --exclude='/temp_changes.html' \
+            --exclude='/studyhub/assets/notes/*.pdf' --exclude='/studyhub/assets/notes/*.jpg' \
+            --exclude='/studyhub/assets/seed_explainers.js' \
+            --exclude='/studyhub/cfa-l3/sync_data' \
+            --exclude='/.agents' --exclude='/.claude'
+          find ../site -type f | wc -l
+
+      - name: Deploy via FTPS (lftp)
         env:
-          # Hostinger FTPS data connections fail the TLS 1.3 handshake on Node 24; pin TLS 1.2.
-          NODE_OPTIONS: --tls-max-v1.2
-        with:
-          server: 145.79.9.222
-          username: u402447732
-          password: ${{ secrets.FTP_PASSWORD }}
-          # Correct web root on Hostinger — previous /public_html/ was wrong and deployed to FTP home dir
-          server-dir: /domains/amiteshray.com/public_html/
-          protocol: ftps
-          port: 21
-          timeout: 120000
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/node_modules/**
-            readme.md
-            temp_changes.html
-            # Exclude large PDF notes and JPGs — deployed directly via FTP, too large for CI
-            studyhub/assets/notes/*.pdf
-            studyhub/assets/notes/*.jpg
-            # Exclude seed_explainers.js — 12MB, deployed directly via FTP
-            studyhub/assets/seed_explainers.js
-            # Sync data lives only on the server
-            studyhub/cfa-l3/sync_data/**
-            # Exclude skill/agent files — not part of website
-            .agents/**
-            .claude/**
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          sudo apt-get install -y -qq lftp > /dev/null
+          lftp -u "u402447732,$FTP_PASSWORD" ftp://145.79.9.222 <<'EOF'
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ftp:passive-mode true
+          set ssl:verify-certificate no
+          set net:timeout 30
+          set net:max-retries 6
+          set net:reconnect-interval-base 5
+          set mirror:parallel-transfer-count 1
+          mirror -R --verbose --parallel=1 ../site /domains/amiteshray.com/public_html
+          bye
+          EOF
