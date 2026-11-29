@@ -41,3 +41,6 @@ Everything is saved in the browser (localStorage) as you work: module ticks, moc
 ## Cross-device sync
 `sync.php` plus `assets/sync.js`. Open Exports and backup, create a sync code, and paste it on your other device. Data is encrypted in the browser (AES-GCM, key derived from the code), so the server only stores ciphertext in `sync_data/` (created on first use, not in git). Edits made on two devices are combined with a three-way merge against the last synced snapshot, so adding on one device and deleting on another both survive. It needs PHP, which Hostinger shared hosting has. It will not work on GitHub Pages or when opening the files straight from disk.
 Not synced on purpose: theme, filters, tabs and calculator inputs, which are per device.
+
+## Start here
+The original standalone study-plan page is now the **Start here** view. It runs on the hub's own scheduler, so it follows the pace you set in Daily plan, and its ticks (setup checklist, module progress) are saved and synced with everything else. It adds the runway timeline, syllabus-at-a-glance cards, a setup checklist and your next three study days. First-time visitors land on it.

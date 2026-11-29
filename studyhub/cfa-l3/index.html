@@ -62,6 +62,7 @@ pre.fx{background:var(--surface2);border-radius:8px;padding:.5rem .8rem;white-sp
 .legend2 b{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 .3rem 0 .8rem}.labs{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:1rem}#lab-in{display:flex;flex-direction:column;gap:.6rem}
 iframe.fr{width:100%;height:calc(100vh - 90px);border:1px solid var(--border);border-radius:12px;background:var(--bg)}
 .dlgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.8rem}.dlgrid .panel{display:flex;flex-direction:column;gap:.5rem}
+.chk-row{display:flex;gap:.6rem;align-items:flex-start;padding:.35rem 0;cursor:pointer}.chk-row input{margin-top:.3rem}
 .meta{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.5rem}
 @media(max-width:820px){.sb{position:fixed;z-index:20;left:-250px;transition:left .2s;height:100vh}body.nav-open .sb{left:0}.menu-btn{display:inline-block}.labs{grid-template-columns:1fr}.day{grid-template-columns:70px 1fr}.day .hr{display:none}}
 </style>
@@ -71,6 +72,7 @@ iframe.fr{width:100%;height:calc(100vh - 90px);border:1px solid var(--border);bo
 <nav class="sb" aria-label="Sections">
   <div class="brand">📘 CFA Level III<small>Portfolio Management · Aug 2027</small></div>
   <div class="sb-sec">Plan</div>
+  <button class="sb-item" data-view="start" onclick="switchView('start')">🚀 Start here</button>
   <button class="sb-item" data-view="dashboard" onclick="switchView('dashboard')">🏠 Dashboard</button>
   <button class="sb-item" data-view="plan" onclick="switchView('plan')">📅 Daily plan</button>
   <button class="sb-item" data-view="syllabus" onclick="switchView('syllabus')">📚 Syllabus by book</button>
@@ -93,6 +95,16 @@ iframe.fr{width:100%;height:calc(100vh - 90px);border:1px solid var(--border);bo
 </nav>
 <main class="main">
   <div class="top"><button class="menu-btn" onclick="document.body.classList.toggle('nav-open')" aria-label="Menu">☰</button><a href="../index.html" class="mut">← Study Hub</a><span class="sp"></span><button class="mini" id="sync-btn" onclick="switchView('downloads')" title="Cross-device sync">☁ Sync off</button><button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">☀️</button></div>
+
+  <section class="view" id="v-start"><h1>Your study plan to 11 August 2027</h1><p class="lede" id="st-lede"></p>
+    <div class="panel" id="st-verdict"></div>
+    <div class="section-hdr"><h2>The whole runway</h2><a class="link" onclick="switchView('plan')">Change pace →</a></div><div class="tl" id="st-tl"></div><div class="phases" id="st-phases"></div>
+    <div class="section-hdr"><h2>Syllabus at a glance</h2><a class="link" onclick="switchView('syllabus')">Book by book →</a></div>
+    <p class="mut">Six blocks, 36 learning modules. The pathway block carries the most marks, so it gets the most hours, and Ethics is split into ten small modules for 2027.</p>
+    <div class="topics" id="st-cards"></div>
+    <p class="mut">† Asset Allocation and Ethics ranges are the usual Level III ranges and are not confirmed against the 2027 outline. Check them on the CFA Institute Level III page. The other four ranges are confirmed.</p>
+    <div class="section-hdr"><h2>How to start</h2></div>
+    <div class="grid2"><div class="panel"><h3>Setup, first sitting</h3><div id="st-check"></div></div><div class="panel"><h3 id="st-next-h">Your first three days</h3><div id="st-days"></div></div></div></section>
 
   <section class="view" id="v-dashboard"><h1>CFA Level III · Portfolio Management</h1><p class="lede">Exam 11 Aug 2027. Syllabus finished two months earlier, then revision and mocks.</p>
     <div class="stats" id="db-stats"></div><div id="db-today"></div>
@@ -173,6 +185,7 @@ iframe.fr{width:100%;height:calc(100vh - 90px);border:1px solid var(--border);bo
 <script src="assets/core.js"></script>
 <script src="assets/views.js"></script>
 <script src="assets/labs.js"></script>
+<script src="assets/start.js"></script>
 <script src="assets/sync.js"></script>
 <script>
 loadTheme();
@@ -180,7 +193,7 @@ $('fm-q').value = fmQ;
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 try { localStorage.setItem('cfa3_probe', '1'); localStorage.removeItem('cfa3_probe'); } catch (e) { UI.fail = true; }
 if (UI.fail) { const b = document.createElement('div'); b.className = 'panel warn'; b.textContent = 'This browser is blocking local storage, so progress will not be saved. Open the hub in a normal (non-private) window.'; document.querySelector('.main').prepend(b); }
-const first = (location.hash || ('#' + UI.get('view', ''))).slice(1);
+const first = (location.hash || ('#' + (UI.get('view', '') || (Object.keys(doneMap()).length ? '' : 'start')))).slice(1);
 switchView(VIEWS[first] ? first : 'dashboard');
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (VIEWS[h]) switchView(h); });
 </script>
