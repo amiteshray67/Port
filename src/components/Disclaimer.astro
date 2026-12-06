@@ -1,0 +1,23 @@
+---
+import { disclaimer } from "@/data/profile";
+
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+{compact ? (
+  <aside class="mono muted" style="font-size:11px;line-height:1.6" aria-label="Disclaimer">
+    {disclaimer}
+  </aside>
+) : (
+  <aside class="panel" style="margin-top:28px" aria-label="Disclaimer">
+    <div class="phead">
+      <h2><span>NOTE</span>Disclaimer</h2>
+      <span class="meta">EDUCATIONAL CONTENT</span>
+    </div>
+    <div class="pbody">
+      <p class="muted" style="margin:0;font-size:13px;line-height:1.7">{disclaimer}</p>
+    </div>
+  </aside>
+)}

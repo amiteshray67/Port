@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /write
+Disallow: /write/
+Disallow: /library
+Disallow: /library/
+Disallow: /_preview/
+
+Sitemap: https://amiteshray.com/sitemap-index.xml

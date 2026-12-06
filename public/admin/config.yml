@@ -1,0 +1,117 @@
+backend:
+  name: github
+  repo: amiteshray67/Port
+  branch: main
+  base_url: https://amiteshray.com
+  auth_endpoint: admin/oauth
+
+local_backend: true
+publish_mode: editorial_workflow
+
+site_url: https://amiteshray.com
+display_url: https://amiteshray.com
+logo_url: https://amiteshray.com/assets/images/profile.jpg
+
+media_folder: public/uploads
+public_folder: /uploads
+
+collections:
+  - name: blog
+    label: Blog posts
+    label_singular: Blog post
+    folder: src/content/blog
+    create: true
+    delete: true
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    preview_path: "blog/{{slug}}"
+    sortable_fields:
+      fields: [pubDate, title, category]
+      default:
+        field: pubDate
+        direction: Descending
+    summary: "{{title}} — {{pubDate | date('DD MMM YYYY')}}"
+    fields:
+      - label: Title
+        name: title
+        widget: string
+        hint: "Write the thesis, not a generic topic label."
+
+      - label: Description
+        name: description
+        widget: text
+        pattern:
+          - "^.{90,170}$"
+          - "Use 90–170 characters."
+        hint: "One concrete sentence for search results and social previews."
+
+      - label: Publish date
+        name: pubDate
+        widget: datetime
+        format: "YYYY-MM-DD"
+        date_format: "DD MMM YYYY"
+        time_format: false
+
+      - label: Updated date
+        name: updatedDate
+        widget: datetime
+        required: false
+        format: "YYYY-MM-DD"
+        date_format: "DD MMM YYYY"
+        time_format: false
+
+      - label: Category
+        name: category
+        widget: select
+        default: Finance
+        options:
+          - Finance
+          - Credit Risk
+          - Valuation
+          - Equity Research
+          - Operations
+          - Automation
+          - CFA Notes
+          - Ideas
+
+      - label: Tags
+        name: tags
+        widget: list
+        default: []
+        allow_add: true
+        collapsed: false
+
+      - label: Cover image
+        name: cover
+        widget: image
+        required: false
+        choose_url: false
+        media_library:
+          config:
+            multiple: false
+
+      - label: Substack URL
+        name: canonicalSubstack
+        widget: string
+        required: false
+        hint: "Add this only after the essay is cross-posted to Substack."
+
+      - label: "Compliance: no published security view"
+        name: noSecurityView
+        widget: boolean
+        default: true
+        hint: "Keep this ON. Do not publish a target, rating, entry/exit level or recommendation on a named listed security."
+
+      - label: Draft
+        name: draft
+        widget: boolean
+        default: true
+        hint: "Drafts are excluded from the website, RSS feed and search index."
+
+      - label: Body
+        name: body
+        widget: markdown
+        modes: [rich_text, raw]
+        editor_components: []
+        hint: "Explain method, evidence, uncertainty and trade-offs. Do not reproduce curriculum or prep-provider text."

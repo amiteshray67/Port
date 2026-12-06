@@ -1,0 +1,265 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Panel from "@/components/Panel.astro";
+import StatGrid from "@/components/StatGrid.astro";
+import Calculators from "@/components/Calculators.astro";
+import SubstackPanel from "@/components/SubstackPanel.astro";
+
+import { profile } from "@/data/profile";
+
+const personLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://amiteshray.com/#person",
+      name: "Amitesh Ray",
+      url: "https://amiteshray.com",
+      jobTitle: profile.jobTitle,
+      worksFor: { "@type": "Organization", name: profile.employer },
+      sameAs: [profile.linkedin],
+      knowsAbout: ["Middle Office operations", "Equity research", "Credit risk", "Derivatives", "Financial automation"]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://amiteshray.com/#website",
+      url: "https://amiteshray.com",
+      name: "Amitesh Ray",
+      publisher: { "@id": "https://amiteshray.com/#person" }
+    }
+  ]
+});
+import { experience } from "@/data/experience";
+import { projects } from "@/data/projects";
+import { certs } from "@/data/certs";
+import { education } from "@/data/education";
+import { withBase } from "@/lib/url";
+import { getCollection } from "astro:content";
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+
+const dateFormat = new Intl.DateTimeFormat("en-IN", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Kolkata"
+});
+---
+<BaseLayout>
+  <script slot="head" type="application/ld+json" is:inline set:html={personLd} />
+  <section class="panel reveal" id="des">
+    <div class="phead">
+      <h2><span>F1</span>Description</h2>
+      <span class="meta">AMITESH RAY · FINANCE PROFESSIONAL</span>
+    </div>
+
+    <div class="hero">
+      <div class="hero-l">
+        <span class="tag">MIDDLE OFFICE · RESEARCH · AUTOMATION</span>
+        <h1 class="h1">Amitesh Ray</h1>
+        <p class="subtitle">{profile.tagline}</p>
+        <p class="lead">{profile.intro}</p>
+
+        <div class="kv">
+          <div>Current focus</div>
+          <div>Finance Analyst, Middle Office (Markets) at Arcesium, supporting hedge fund clients</div>
+
+          <div>Research</div>
+          <div>Equity research · Valuations · Credit risk analysis</div>
+
+          <div>Credentials</div>
+          <div>{profile.credentialLine} · NISM · LSEG · NYIF</div>
+
+          <div>Tools</div>
+          <div>Python · VBA · LSEG Workspace · Bloomberg Terminal · AI workflows</div>
+        </div>
+
+        <div class="cta">
+          <a class="btn primary" href={withBase(profile.resume)} download>
+            Download CV
+          </a>
+          <a class="btn" href={profile.linkedin} target="_blank" rel="noopener">
+            Connect on LinkedIn
+          </a>
+          <a class="btn" href={withBase("/blog/")}>
+            Read the blog
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-r">
+        <div class="pcard">
+          <div class="photo">
+            <img
+              src={withBase(profile.photo)}
+              width="120"
+              height="120"
+              alt="Amitesh Ray"
+              onerror="this.hidden=true;this.nextElementSibling.hidden=false"
+            />
+            <span
+              hidden
+              aria-label="Amitesh Ray"
+              style="height:100%;display:grid;place-items:center;color:var(--accent);font:700 34px var(--font-mono)"
+            >
+              AR
+            </span>
+          </div>
+
+          <div class="status">
+            <div><span class="dot"></span><b>STATUS</b> ACTIVE</div>
+            <div><b>FOCUS</b> FINANCE / FINTECH</div>
+            <div><b>MODE</b> RESEARCH + EXECUTION</div>
+            <div><b>LOCATION</b> INDIA</div>
+          </div>
+        </div>
+
+        <div class="stats">
+          {profile.stats.slice(0, 4).map((stat) => (
+            <div class="stat">
+              <small>{stat.label}</small>
+              <strong>{stat.value}</strong>
+              <em>{stat.note}</em>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <StatGrid stats={profile.stats} />
+
+  <Panel code="F2" title="Experience" meta="MIDDLE OFFICE · RESEARCH · AUTOMATION" id="exp">
+    <div class="rows">
+      {experience.map((item) => (
+        <article class="row">
+          <div class="n">{item.n}</div>
+          <div class="when">
+            <b>{item.period}</b>
+            {item.sub}
+          </div>
+          <div>
+            <h3>{item.title}</h3>
+            <div class="role">{item.role}</div>
+            <ul>
+              {item.bullets.map((bullet) => <li set:html={bullet} />)}
+            </ul>
+          </div>
+        </article>
+      ))}
+    </div>
+  </Panel>
+
+  <Panel code="F3" title="Projects & Achievements" meta="ACADEMIC · OPERATIONAL" id="proj">
+    <div class="grid4">
+      {projects.map((project) => (
+        <article class="card">
+          <span class="code">{project.code}</span>
+          <h3>{project.title}</h3>
+          <p>{project.text}</p>
+          <span class="foot">{project.foot}</span>
+        </article>
+      ))}
+    </div>
+  </Panel>
+
+  <Panel code="F4" title="Credentials & Education" meta="VERIFIABLE RECORDS" id="cert">
+    <div class="table-scroll">
+      <table aria-label="Professional credentials">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Credential</th>
+            <th>Issuer</th>
+            <th>Scope</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {certs.map((cert) => (
+            <tr>
+              <td class="m">{cert[0]}</td>
+              <td><strong>{cert[1]}</strong></td>
+              <td>{cert[2]}</td>
+              <td class="muted">{cert[3]}</td>
+              <td><span class="pill ok">{cert[4]}</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-scroll" style="margin-top:18px">
+      <table aria-label="Education">
+        <thead>
+          <tr>
+            <th>Period</th>
+            <th>Programme</th>
+            <th>Institution</th>
+            <th>Detail</th>
+          </tr>
+        </thead>
+        <tbody>
+          {education.map((item) => (
+            <tr>
+              <td class="m">{item[0]}</td>
+              <td><strong>{item[1]}</strong></td>
+              <td>{item[2]}</td>
+              <td class="muted">{item[3]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </Panel>
+
+  <Calculators />
+
+  <Panel code="F6" title="Latest Writing" meta="FINANCE · RISK · AUTOMATION" id="blog">
+    <div class="post-list">
+      {posts.map((post) => (
+        <a class="post-item" href={withBase(`/blog/${post.id}/`)}>
+          <span class="date">{dateFormat.format(post.data.pubDate)}</span>
+          <span>
+            <h3>{post.data.title}</h3>
+            <p>{post.data.description}</p>
+          </span>
+          <span class="read">READ →</span>
+        </a>
+      ))}
+    </div>
+
+    <p style="margin:16px 0 0">
+      <a class="btn" href={withBase("/blog/")}>Browse all writing</a>
+    </p>
+  </Panel>
+
+  <SubstackPanel />
+
+  <Panel code="F8" title="Contact" meta="PROFESSIONAL ENQUIRIES" id="contact">
+    <div class="grid3">
+      <a class="card" href={profile.linkedin} target="_blank" rel="noopener">
+        <span class="code">LINKEDIN</span>
+        <h3>Professional profile</h3>
+        <p>For role discussions, finance conversations and professional introductions.</p>
+        <span class="foot">Open LinkedIn</span>
+      </a>
+
+      <a class="card" href={withBase(profile.resume)} download>
+        <span class="code">CV · PDF</span>
+        <h3>One-page résumé</h3>
+        <p>Experience, credentials, education, projects and core finance capabilities.</p>
+        <span class="foot">Download CV</span>
+      </a>
+
+      <a class="card" href={withBase("/contact/")}>
+        <span class="code">CONTACT PAGE</span>
+        <h3>Role fit and context</h3>
+        <p>Research, credit risk, Middle Office and finance-automation areas where I can contribute.</p>
+        <span class="foot">View contact page</span>
+      </a>
+    </div>
+  </Panel>
+</BaseLayout>

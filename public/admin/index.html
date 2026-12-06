@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="same-origin">
+  <title>Writing Desk — Amitesh Ray</title>
+  <style>
+    html,body{margin:0;min-height:100%;background:#0a0a0a;color:#e9e6df}
+    noscript{display:block;max-width:680px;margin:80px auto;padding:24px;border:1px solid #ff9f1c;font:16px/1.6 system-ui,sans-serif}
+  </style>
+</head>
+<body>
+  <noscript>This writing desk requires JavaScript.</noscript>
+
+  <script src="https://unpkg.com/decap-cms@3.6.1/dist/decap-cms.js"></script>
+  <script>
+    CMS.registerPreviewStyle(
+      "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap"
+    );
+
+    CMS.registerPreviewStyle(`
+      :root{
+        color-scheme:dark;
+        --bg:#0a0a0a;--panel:#121212;--panel2:#181818;
+        --text:#e9e6df;--muted:#a09c93;--line:#2a2a2a;
+        --accent:#ff9f1c;--blue:#5aa9ff
+      }
+      *{box-sizing:border-box}
+      body{
+        max-width:760px;margin:0 auto;padding:40px 24px 80px;
+        background:var(--bg);color:var(--text);
+        font:16.5px/1.75 "IBM Plex Sans",sans-serif
+      }
+      h1,h2,h3{line-height:1.15;letter-spacing:-.025em}
+      h1{font-size:40px;margin:0 0 18px}
+      h2{font-size:26px;margin:38px 0 12px}
+      h3{font-size:20px;margin:28px 0 10px}
+      p{margin:0 0 18px}
+      a{color:var(--blue)}
+      blockquote{
+        margin:24px 0;padding:13px 18px;border-left:3px solid var(--accent);
+        background:var(--panel2);color:var(--muted)
+      }
+      code{
+        padding:2px 6px;border:1px solid var(--line);
+        background:var(--panel2);font-family:"IBM Plex Mono",monospace
+      }
+      pre{overflow:auto;padding:16px;border:1px solid var(--line);background:var(--panel)}
+      pre code{padding:0;border:0;background:transparent}
+      img{max-width:100%;height:auto;border:1px solid var(--line)}
+    `, { raw: true });
+  </script>
+</body>
+</html>

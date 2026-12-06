@@ -1,0 +1,18 @@
+---
+interface Props {
+  code: string;
+  title: string;
+  meta?: string;
+  id?: string;
+}
+const { code, title, meta = "", id } = Astro.props;
+---
+<section class="panel reveal" id={id}>
+  <div class="phead">
+    <h2><span>{code}</span>{title}</h2>
+    {meta && <span class="meta">{meta}</span>}
+  </div>
+  <div class="pbody">
+    <slot />
+  </div>
+</section>

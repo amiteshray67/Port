@@ -1,0 +1,294 @@
+---
+---
+<section class="panel reveal" id="tools">
+  <div class="phead">
+    <h2><span>F5</span>Financial Tools</h2>
+    <span class="meta">EDUCATIONAL ESTIMATES · VERIFY INPUTS</span>
+  </div>
+
+  <div class="pbody">
+    <div class="calc-tabs" role="tablist" aria-label="Financial calculators">
+      <button class="btn primary" type="button" role="tab" data-calc-tab="emi" aria-controls="calc-emi">
+        EMI
+      </button>
+      <button class="btn" type="button" role="tab" data-calc-tab="npv" aria-controls="calc-npv">
+        Real Estate NPV
+      </button>
+      <button class="btn" type="button" role="tab" data-calc-tab="retire" aria-controls="calc-retire">
+        Retirement
+      </button>
+      <button class="btn" type="button" role="tab" data-calc-tab="goal" aria-controls="calc-goal">
+        Goal Planner
+      </button>
+    </div>
+
+    <section id="calc-emi" data-calc-panel="emi" role="tabpanel">
+      <div class="calc-grid">
+        <form class="calc-form" id="emi-form">
+          <label>
+            Loan principal
+            <input id="emi-principal" type="number" min="1" step="10000" value="5000000" />
+          </label>
+
+          <label>
+            Annual interest rate (%)
+            <input id="emi-rate" type="number" min="0" max="50" step="0.01" value="8.5" />
+          </label>
+
+          <label>
+            Loan tenure (years)
+            <input id="emi-years" type="number" min="1" max="50" step="1" value="20" />
+          </label>
+
+          <button class="btn primary" type="submit">Calculate EMI</button>
+        </form>
+
+        <div class="calc-output" aria-live="polite">
+          <div class="calc-card">
+            <small>Monthly instalment</small>
+            <strong id="emi-monthly">₹0</strong>
+          </div>
+
+          <div class="calc-card">
+            <small>Total interest</small>
+            <strong id="emi-interest">₹0</strong>
+          </div>
+
+          <div class="calc-card">
+            <small>Total repayment</small>
+            <strong id="emi-total">₹0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-scroll" style="margin-top:16px">
+        <table aria-label="First twelve months of loan amortisation">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Opening</th>
+              <th>Principal</th>
+              <th>Interest</th>
+              <th>Closing</th>
+            </tr>
+          </thead>
+          <tbody id="emi-schedule"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="calc-npv" data-calc-panel="npv" role="tabpanel" hidden>
+      <div class="calc-grid">
+        <form class="calc-form" id="npv-form">
+          <label>
+            Property purchase price
+            <input id="npv-price" type="number" min="1" step="100000" value="8000000" />
+          </label>
+
+          <label>
+            Additional upfront costs
+            <input id="npv-costs" type="number" min="0" step="10000" value="500000" />
+          </label>
+
+          <label>
+            Monthly rental income
+            <input id="npv-rent" type="number" min="0" step="1000" value="30000" />
+          </label>
+
+          <label>
+            Monthly operating costs
+            <input id="npv-expenses" type="number" min="0" step="500" value="7000" />
+          </label>
+
+          <label>
+            Annual rent growth (%)
+            <input id="npv-rent-growth" type="number" min="-20" max="30" step="0.1" value="4" />
+          </label>
+
+          <label>
+            Annual property appreciation (%)
+            <input id="npv-appreciation" type="number" min="-30" max="30" step="0.1" value="6" />
+          </label>
+
+          <label>
+            Required annual return (%)
+            <input id="npv-discount" type="number" min="0" max="50" step="0.1" value="10" />
+          </label>
+
+          <label>
+            Holding period (years)
+            <input id="npv-years" type="number" min="1" max="50" step="1" value="10" />
+          </label>
+
+          <label>
+            Selling costs (% of sale value)
+            <input id="npv-selling-cost" type="number" min="0" max="25" step="0.1" value="2" />
+          </label>
+
+          <button class="btn primary" type="submit">Calculate NPV</button>
+        </form>
+
+        <div class="calc-output" aria-live="polite">
+          <div class="calc-card">
+            <small>Net present value</small>
+            <strong id="npv-result">₹0</strong>
+          </div>
+
+          <div class="calc-card">
+            <small>Estimated terminal value</small>
+            <strong id="npv-terminal">₹0</strong>
+          </div>
+
+          <div class="calc-card">
+            <small>Present value of future inflows</small>
+            <strong id="npv-inflows">₹0</strong>
+          </div>
+
+          <div class="calc-card">
+            <small>Interpretation</small>
+            <strong id="npv-label" style="font-size:17px;line-height:1.3">Enter assumptions</strong>
+          </div>
+
+          <p class="muted" style="margin:2px 0 0;font-size:12px">
+            The model assumes annual rental cash flows, constant operating costs and a sale at the end of the holding period. Taxes, financing and vacancies are excluded.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="calc-retire" data-calc-panel="retire" role="tabpanel" hidden>
+      <div class="calc-grid">
+        <form class="calc-form" id="retire-form">
+          <label>
+            Current age
+            <input id="retire-age" type="number" min="18" max="80" step="1" value="28" />
+          </label>
+
+          <label>
+            Retirement age
+            <input id="retire-at" type="number" min="30" max="90" step="1" value="60" />
+          </label>
+
+          <label>
+            Planning age
+            <input id="retire-life" type="number" min="50" max="110" step="1" value="85" />
+          </label>
+
+          <label>
+            Current monthly expenses
+            <input id="retire-expense" type="number" min="1" step="1000" value="60000" />
+          </label>
+
+          <label>
+            Current retirement savings
+            <input id="retire-current" type="number" min="0" step="10000" value="500000" />
+          </label>
+
+          <label>
+            Expected inflation (%)
+            <input id="retire-inflation" type="number" min="0" max="20" step="0.1" value="6" />
+          </label>
+
+          <label>
+            Pre-retirement return (%)
+            <input id="retire-return-pre" type="number" min="0" max="30" step="0.1" value="11" />
+          </label>
+
+          <label>
+            Post-retirement return (%)
+            <input id="retire-return-post" type="number" min="0" max="30" step="0.1" value="7" />
+          </label>
+
+          <button class="btn primary" type="submit">Calculate Plan</button>
+        </form>
+
+        <div class="calc-output" aria-live="polite">
+          <div class="calc-card">
+            <small>Monthly expense at retirement</small>
+            <strong id="retire-future-expense">₹0</strong>
+          </div>
+
+          <div class="calc-card">
+            <small>Estimated retirement corpus</small>
+            <strong id="retire-corpus">₹0</strong>
+          </div>
+
+          <div class="calc-card">
+            <small>Future value of current savings</small>
+            <strong id="retire-current-fv">₹0</strong>
+          </div>
+
+          <div class="calc-card">
+            <small>Monthly investment required</small>
+            <strong id="retire-monthly">₹0</strong>
+          </div>
+
+          <p class="muted" style="margin:2px 0 0;font-size:12px">
+            This is a simplified annuity model. It does not include taxes, changing asset allocation, irregular expenses, healthcare shocks or sequence-of-returns risk.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="calc-goal" data-calc-panel="goal" role="tabpanel" hidden>
+      <div class="calc-grid">
+        <form class="calc-form" id="goal-form">
+          <label>
+            Goal cost in today's money
+            <input id="goal-value" type="number" min="1" step="10000" value="2500000" />
+          </label>
+
+          <label>
+            Years to goal
+            <input id="goal-years" type="number" min="1" max="60" step="1" value="8" />
+          </label>
+
+          <label>
+            Expected cost inflation (%)
+            <input id="goal-inflation" type="number" min="0" max="30" step="0.1" value="6" />
+          </label>
+
+          <label>
+            Expected annual return (%)
+            <input id="goal-return" type="number" min="0" max="30" step="0.1" value="10" />
+          </label>
+
+          <label>
+            Current savings allocated to goal
+            <input id="goal-current" type="number" min="0" step="10000" value="300000" />
+          </label>
+
+          <button class="btn primary" type="submit">Calculate Goal</button>
+        </form>
+
+        <div class="calc-output" aria-live="polite">
+          <div class="calc-card">
+            <small>Inflation-adjusted goal value</small>
+            <strong id="goal-future">₹0</strong>
+          </div>
+
+          <div class="calc-card">
+            <small>Future value of current savings</small>
+            <strong id="goal-current-fv">₹0</strong>
+          </div>
+
+          <div class="calc-card">
+            <small>Remaining amount to fund</small>
+            <strong id="goal-gap">₹0</strong>
+          </div>
+
+          <div class="calc-card">
+            <small>Monthly investment required</small>
+            <strong id="goal-monthly">₹0</strong>
+          </div>
+
+          <p class="muted" style="margin:2px 0 0;font-size:12px">
+            Returns are assumed to be constant and compounded monthly. Actual market returns vary and may be negative over some periods.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+</section>
+
+<script>import "@/scripts/calculators.ts";</script>

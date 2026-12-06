@@ -1,0 +1,52 @@
+---
+import { withBase } from "@/lib/url";
+
+const devMode = import.meta.env.DEV;
+---
+<div>
+  <div
+    class="local-badge"
+    id="localGateBadge"
+    hidden={!devMode}
+    data-local-only={!devMode ? "true" : undefined}
+  >
+    LOCAL — GATE DISABLED
+  </div>
+
+  <div class="composer-bar">
+    <input
+      id="composerTitle"
+      type="text"
+      value="Untitled finance note"
+      aria-label="Article title"
+      placeholder="Article title"
+      style="flex:1;min-width:240px"
+    />
+
+    <button class="btn primary" id="composerExport" type="button">Export .md</button>
+    <button class="btn" id="composerCopy" type="button">Copy for Substack</button>
+    <button class="btn" id="composerClear" type="button">Clear</button>
+    <a class="btn" href={withBase("/admin/")}>Publish via CMS</a>
+
+    <span class="stat-chip" id="composerStats">0 words · 0 min</span>
+    <span class="stat-chip" id="composerStatus" role="status">Draft ready</span>
+  </div>
+
+  <div class="composer">
+    <section class="pane">
+      <div class="pane-head">Markdown source</div>
+      <textarea id="composerSource" spellcheck="true" aria-label="Markdown article editor"></textarea>
+    </section>
+
+    <section class="pane">
+      <div class="pane-head">Live preview</div>
+      <article class="preview prose" id="composerPreview"></article>
+    </section>
+  </div>
+
+  <p class="muted mono" style="font-size:11px;margin:12px 0 0">
+    Autosaves locally under <code>ar-composer-draft</code>. Ctrl/Cmd+S exports the Markdown file. Drafts do not leave this browser until you open the CMS and publish them.
+  </p>
+</div>
+
+<script>import "@/scripts/composer.ts";</script>

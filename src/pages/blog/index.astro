@@ -1,0 +1,141 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import SubstackPanel from "@/components/SubstackPanel.astro";
+import { getCollection } from "astro:content";
+import { withBase } from "@/lib/url";
+
+const posts = (await getCollection("blog", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const categories = [...new Set(posts.map((post) => post.data.category))].sort();
+
+const dateFormat = new Intl.DateTimeFormat("en-IN", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Kolkata"
+});
+
+const fkeys = [
+  { key: "F1", label: "BLOG", href: "/blog/" },
+  { key: "F2", label: "HOME", href: "/" },
+  { key: "F3", label: "STUDY", href: "/studyhub/" },
+  { key: "F4", label: "QBANK", href: "/qbank/" },
+  { key: "F5", label: "GLOSS", href: "/glossary/" },
+  { key: "F6", label: "SUB", href: "/blog/#substack" },
+  { key: "F7", label: "RSS", href: "/rss.xml" },
+  { key: "F8", label: "CONTACT", href: "/contact/" }
+];
+---
+<BaseLayout
+  title="Blog | Amitesh Ray"
+  description="Essays and notes on finance, credit risk, valuation, operations and automation by Amitesh Ray."
+  active="BLOG"
+  fkeys={fkeys}
+>
+  <header class="phero">
+    <div>
+      <span class="tag">RESEARCH NOTES · ESSAYS · EXPLAINERS</span>
+      <h1>Blog</h1>
+    </div>
+    <p>
+      I write about the mechanisms behind finance, risk, operations and automation. Educational analysis only, without public security recommendations.
+    </p>
+  </header>
+
+  <section class="panel">
+    <div class="phead">
+      <h2><span>F1</span>All Writing</h2>
+      <span class="meta">{posts.length} POSTS</span>
+    </div>
+
+    <div class="pbody">
+      <div class="calc-tabs" id="blogFilters" aria-label="Filter posts by category">
+        <button class="btn primary" type="button" data-category="ALL">All</button>
+        {categories.map((category) => (
+          <button class="btn" type="button" data-category={category}>{category}</button>
+        ))}
+      </div>
+
+      <div class="post-list" id="blogList">
+        {posts.map((post) => (
+          <a
+            class="post-item"
+            href={withBase(`/blog/${post.id}/`)}
+            data-post-category={post.data.category}
+          >
+            <span class="date">
+              {post.data.cover && <img class="thumb" src={withBase(post.data.cover)} alt="" width="150" height="79" loading="lazy" />}
+              {dateFormat.format(post.data.pubDate)}
+              <span class="pill" style="margin-top:6px">{post.data.category}</span>
+            </span>
+
+            <span>
+              <h3>{post.data.title}</h3>
+              <p>{post.data.description}</p>
+            </span>
+
+            <span class="read">READ →</span>
+          </a>
+        ))}
+      </div>
+
+      <p class="muted" id="blogEmpty" hidden style="margin:16px 0 0">
+        No posts match this category.
+      </p>
+    </div>
+  </section>
+
+  <SubstackPanel />
+
+  <script is:inline>
+    (() => {
+      const buttons = [...document.querySelectorAll("[data-category]")];
+      const posts = [...document.querySelectorAll("[data-post-category]")];
+      const empty = document.getElementById("blogEmpty");
+      const requested = new URL(location.href).searchParams.get("cat");
+
+      const apply = (category, updateUrl = true) => {
+        const selected = category || "ALL";
+        let visible = 0;
+
+        buttons.forEach((button) => {
+          button.classList.toggle(
+            "primary",
+            button.dataset.category.toLowerCase() === selected.toLowerCase()
+          );
+        });
+
+        posts.forEach((post) => {
+          const show =
+            selected === "ALL" ||
+            post.dataset.postCategory.toLowerCase() === selected.toLowerCase();
+
+          post.hidden = !show;
+          if (show) visible += 1;
+        });
+
+        if (empty) empty.hidden = visible > 0;
+
+        if (updateUrl) {
+          const url = new URL(location.href);
+          if (selected === "ALL") url.searchParams.delete("cat");
+          else url.searchParams.set("cat", selected);
+          history.replaceState({}, "", url);
+        }
+      };
+
+      buttons.forEach((button) => {
+        button.addEventListener("click", () => apply(button.dataset.category));
+      });
+
+      const valid = buttons.find(
+        (button) =>
+          requested &&
+          button.dataset.category.toLowerCase() === requested.toLowerCase()
+      );
+
+      apply(valid ? valid.dataset.category : "ALL", false);
+    })();
+  </script>
+</BaseLayout>

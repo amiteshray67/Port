@@ -1,0 +1,103 @@
+---
+import "@/styles/tokens.css";
+import "@/styles/terminal.css";
+
+import Shell from "@/components/Shell.astro";
+import Footer from "@/components/Footer.astro";
+import type { FKey } from "@/components/FKeys.astro";
+import { withBase } from "@/lib/url";
+import { profile } from "@/data/profile";
+
+interface Props {
+  title?: string;
+  description?: string;
+  active?: string;
+  fkeys?: FKey[];
+  noindex?: boolean;
+  image?: string;
+  ogType?: string;
+}
+
+const {
+  title = "Amitesh Ray | Finance Professional",
+  description = "Amitesh Ray's finance portfolio: Middle Office, equity research, valuations, credit risk, financial tools and writing.",
+  active = "",
+  fkeys,
+  noindex = false,
+  image = profile.photo,
+  ogType = "website"
+} = Astro.props;
+
+const previewBuild = import.meta.env.BASE_URL !== "/";
+const robots = noindex || previewBuild
+  ? "noindex, nofollow, noarchive"
+  : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
+
+const canonicalPath = previewBuild
+  ? Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ""), "") || "/"
+  : Astro.url.pathname;
+
+const canonical = new URL(canonicalPath, Astro.site ?? profile.website);
+const socialImage = new URL(withBase(image), Astro.site ?? profile.website);
+---
+<!doctype html>
+<html lang="en" data-base={import.meta.env.BASE_URL}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
+    <meta name="theme-color" content="#0a0a0a" />
+
+    <title>{title}</title>
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
+    <link rel="alternate" type="application/rss+xml" title="Amitesh Ray Blog" href={withBase("/rss.xml")} />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="Amitesh Ray" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={socialImage} />
+
+    <meta name="twitter:card" content={image === profile.photo ? "summary" : "summary_large_image"} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem("ar-theme");
+          const preferred = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+          document.documentElement.setAttribute("data-theme", saved || preferred);
+        } catch {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      })();
+    </script>
+
+    <slot name="head" />
+  </head>
+
+  <body>
+    <Shell active={active} fkeys={fkeys} />
+
+    <main class="main">
+      <div class="wrap">
+        <slot />
+        <Footer />
+      </div>
+    </main>
+
+    <script>import "@/scripts/shell.ts";</script>
+  </body>
+</html>

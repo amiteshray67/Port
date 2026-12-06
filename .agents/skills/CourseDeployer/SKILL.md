@@ -47,8 +47,8 @@ Modify the stripped HTML file with the following injections:
    ```
 
 ### Step 3: Application Assembly
-1. Save the mutated HTML file to `_port_repo/studyhub/<slug>.html`.
-2. Open `_port_repo/studyhub/index.html`.
+1. Save the mutated HTML file to `_port_repo/public/studyhub/<slug>.html`.
+2. Open `_port_repo/public/studyhub/index.html`.
 3. Locate the `.courses-grid` container. Add a new card entry using this exact HTML template:
    ```html
    <a href="./<slug>.html" class="course-card">

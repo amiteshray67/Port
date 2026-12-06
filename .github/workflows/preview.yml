@@ -1,40 +1,113 @@
 name: Preview branch
 
-# WhatsApp site-editor branches (wa/...) are published to amiteshray.com/_preview/<branch>/ for review.
-# Deleting the branch (after "ship" or "discard") removes the preview.
+# wa/** branches build with Astro base /_preview/<branch>/ and publish there.
+# Deleting the branch removes its preview directory.
 on:
   push:
-    branches: ['wa/**']
+    branches:
+      - "wa/**"
   delete:
 
+permissions:
+  contents: read
+
 concurrency:
-  group: preview-${{ github.event.ref }}
+  group: preview-${{ github.event.ref || github.ref }}
   cancel-in-progress: true
 
 jobs:
   publish:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+
     steps:
-      - uses: actions/checkout@v4
-      - name: Stage preview
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Derive preview name
+        shell: bash
         run: |
-          NAME=$(echo "${GITHUB_REF_NAME}" | tr '/' '-')
-          echo "NAME=$NAME" >> $GITHUB_ENV
-          mkdir -p ../pv/_preview/$NAME
-          rsync -a ./ ../pv/_preview/$NAME/ \
-            --exclude='.git*' --exclude='node_modules' \
-            --exclude='/readme.md' --exclude='/temp_changes.html' \
-            --exclude='/studyhub/assets/notes/*.pdf' --exclude='/studyhub/assets/notes/*.jpg' \
-            --exclude='/studyhub/assets/seed_explainers.js' \
-            --exclude='/studyhub/cfa-l3/sync_data' --exclude='/studyhub/cfa-l3/sync.php' \
-            --exclude='/.agents' --exclude='/.claude'
-          printf 'Header set X-Robots-Tag "noindex, nofollow"\nOptions -Indexes\n' > ../pv/_preview/.htaccess
+          NAME=$(printf '%s' "${GITHUB_REF_NAME}" \
+            | tr '/_' '--' \
+            | tr -cd '[:alnum:].-')
+          case "$NAME" in
+            wa-*) ;;
+            *) echo "Refusing unexpected preview name: $NAME"; exit 1 ;;
+          esac
+          echo "NAME=$NAME" >> "$GITHUB_ENV"
+          echo "PUBLIC_BASE_PATH=/_preview/$NAME/" >> "$GITHUB_ENV"
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check Astro
+        run: npm run check:types
+
+      - name: Build preview
+        env:
+          PUBLIC_SITE_URL: https://amiteshray.com
+        run: npm run build
+
+      - name: Prepare preview-only Apache rules
+        shell: bash
+        run: |
+          # Production redirects are absolute and must not run inside a preview.
+          rm -f dist/.htaccess
+
+          cat > dist/.htaccess <<EOF
+          Options -Indexes
+          DirectoryIndex index.html index.php
+
+          <IfModule mod_headers.c>
+            Header always set X-Robots-Tag "noindex, nofollow, noarchive"
+            Header always set Cache-Control "no-cache, no-store, must-revalidate"
+            Header always set Pragma "no-cache"
+            Header always set Expires "0"
+          </IfModule>
+
+          <IfModule mod_deflate.c>
+            AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml
+          </IfModule>
+          EOF
+
+          # Legacy HTML is copied verbatim from public/. Prefix the shared shell
+          # assets and known root routes so branch previews do not jump to live.
+          PREFIX="/_preview/$NAME"
+          while IFS= read -r -d '' file; do
+            sed -i \
+              -e "s#href=\"/legacy/#href=\"$PREFIX/legacy/#g" \
+              -e "s#src=\"/legacy/#src=\"$PREFIX/legacy/#g" \
+              -e "s#href=\"/studyhub#href=\"$PREFIX/studyhub#g" \
+              -e "s#href=\"/qbank#href=\"$PREFIX/qbank#g" \
+              -e "s#href=\"/glossary#href=\"$PREFIX/glossary#g" \
+              -e "s#href=\"/library#href=\"$PREFIX/library#g" \
+              -e "s#href=\"/blog#href=\"$PREFIX/blog#g" \
+              -e "s#href=\"/contact#href=\"$PREFIX/contact#g" \
+              "$file"
+          done < <(
+            find dist/studyhub dist/qbank dist/glossary dist/library \
+              -type f \( -name '*.html' -o -name '*.htm' \) -print0 2>/dev/null
+          )
+
+          test -f dist/index.html
+          test -f dist/.htaccess
+
+      - name: Install lftp
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp > /dev/null
+
       - name: Upload preview via FTPS
         env:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
-          sudo apt-get install -y -qq lftp > /dev/null
           lftp -u "u402447732,$FTP_PASSWORD" ftp://145.79.9.222 <<EOF
           set ftp:ssl-force true
           set ftp:ssl-protect-data true
@@ -43,27 +116,54 @@ jobs:
           set net:timeout 30
           set net:max-retries 6
           set net:reconnect-interval-base 5
-          mirror -R --parallel=1 ../pv /domains/amiteshray.com/public_html
+          set mirror:parallel-transfer-count 1
+          mirror -R --verbose --parallel=1 dist/ /domains/amiteshray.com/public_html/_preview/$NAME
           bye
           EOF
-          echo "Preview: https://amiteshray.com/_preview/$NAME/"
+
+      - name: Preview URL
+        run: echo "Preview https://amiteshray.com/_preview/$NAME/"
 
   cleanup:
-    if: github.event_name == 'delete' && github.event.ref_type == 'branch' && startsWith(github.event.ref, 'wa/')
+    if: >-
+      github.event_name == 'delete' &&
+      github.event.ref_type == 'branch' &&
+      startsWith(github.event.ref, 'wa/')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+
     steps:
-      - name: Remove preview
+      - name: Derive preview name
+        shell: bash
         env:
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           REF: ${{ github.event.ref }}
         run: |
-          NAME=$(echo "$REF" | tr '/' '-')
-          case "$NAME" in wa-*) ;; *) echo "refusing"; exit 1;; esac
+          NAME=$(printf '%s' "$REF" \
+            | tr '/_' '--' \
+            | tr -cd '[:alnum:].-')
+          case "$NAME" in
+            wa-*) ;;
+            *) echo "Refusing unexpected preview name: $NAME"; exit 1 ;;
+          esac
+          echo "NAME=$NAME" >> "$GITHUB_ENV"
+
+      - name: Install lftp
+        run: |
+          sudo apt-get update -qq
           sudo apt-get install -y -qq lftp > /dev/null
+
+      - name: Remove preview directory
+        env:
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
           lftp -u "u402447732,$FTP_PASSWORD" ftp://145.79.9.222 <<EOF
           set ftp:ssl-force true
           set ftp:ssl-protect-data true
+          set ftp:passive-mode true
           set ssl:verify-certificate no
+          set net:timeout 30
+          set net:max-retries 6
+          set net:reconnect-interval-base 5
           rm -r -f /domains/amiteshray.com/public_html/_preview/$NAME
           bye
           EOF

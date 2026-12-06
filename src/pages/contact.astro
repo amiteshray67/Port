@@ -1,0 +1,120 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Disclaimer from "@/components/Disclaimer.astro";
+import { profile } from "@/data/profile";
+import { withBase } from "@/lib/url";
+
+const substackReady = !profile.substack.includes("YOURNAME");
+
+const fkeys = [
+  { key: "F1", label: "CONTACT", href: "/contact/" },
+  { key: "F2", label: "HOME", href: "/" },
+  { key: "F3", label: "BLOG", href: "/blog/" },
+  { key: "F4", label: "SUB", href: "/blog/#substack" },
+  { key: "F5", label: "STUDY", href: "/studyhub/" },
+  { key: "F6", label: "QBANK", href: "/qbank/" },
+  { key: "F7", label: "GLOSS", href: "/glossary/" },
+  { key: "F8", label: "RSS", href: "/rss.xml" }
+];
+---
+<BaseLayout
+  title="Contact | Amitesh Ray"
+  description="Contact Amitesh Ray for professional discussions in equity research, credit risk, Middle Office and finance automation."
+  active="CONTACT"
+  fkeys={fkeys}
+>
+  <header class="phero">
+    <div>
+      <span class="tag">PROFESSIONAL ENQUIRIES</span>
+      <h1>Contact</h1>
+    </div>
+    <p>
+      The best route is LinkedIn. Include the role, team, problem or collaboration context so I can respond with something useful.
+    </p>
+  </header>
+
+  <section class="panel">
+    <div class="phead">
+      <h2><span>F1</span>Where I Can Contribute</h2>
+      <span class="meta">RESEARCH · RISK · OPERATIONS</span>
+    </div>
+
+    <div class="pbody">
+      <div class="grid3">
+        <article class="card">
+          <span class="code">EQUITY RESEARCH</span>
+          <h3>Research and valuation</h3>
+          <p>
+            Financial statement analysis, industry research, DCF methodology, relative valuation and research communication.
+          </p>
+        </article>
+
+        <article class="card">
+          <span class="code">CREDIT RISK</span>
+          <h3>Credit analysis</h3>
+          <p>
+            Credit assessment, fixed-income analysis, spread thinking, downside cases and portfolio-risk framing.
+          </p>
+        </article>
+
+        <article class="card">
+          <span class="code">FINANCE AUTOMATION</span>
+          <h3>Operations and workflow design</h3>
+          <p>
+            Middle Office process analysis, Python and VBA automation, AI-assisted workflows and exception reduction.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="connect">
+    <div class="phead">
+      <h2><span>GO</span>Choose how to connect</h2>
+      <span class="meta">EXTERNAL LINKS</span>
+    </div>
+
+    <div class="pbody">
+      <div class="grid3">
+        <a class="card" href={profile.linkedin} target="_blank" rel="noopener">
+          <span class="code">PRIMARY ROUTE</span>
+          <h3>LinkedIn</h3>
+          <p>Professional discussions, opportunities and introductions.</p>
+          <span class="foot">Open LinkedIn</span>
+        </a>
+
+        <a class="card" href={`mailto:${profile.email}`}>
+          <span class="code">EMAIL</span>
+          <h3>Email</h3>
+          <p>Direct, for roles, collaborations and detailed questions.</p>
+          <span class="foot">{profile.email}</span>
+        </a>
+
+        <a class="card" href={withBase(profile.resume)} download>
+          <span class="code">DOCUMENT</span>
+          <h3>Download résumé</h3>
+          <p>A concise record of experience, credentials, education and projects.</p>
+          <span class="foot">Download PDF</span>
+        </a>
+
+        {substackReady ? (
+          <a class="card" href={profile.substack} target="_blank" rel="noopener">
+            <span class="code">WRITING</span>
+            <h3>Substack</h3>
+            <p>Longer essays and periodic notes on finance and automation.</p>
+            <span class="foot">Open publication</span>
+          </a>
+        ) : (
+          <a class="card" href={withBase("/blog/")}>
+            <span class="code">WRITING</span>
+            <h3>Portfolio blog</h3>
+            <p>Essays and notes on finance, risk, operations and automation.</p>
+            <span class="foot">Read the blog</span>
+          </a>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <Disclaimer />
+</BaseLayout>

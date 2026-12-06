@@ -1,0 +1,43 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import TerminalComposer from "@/components/TerminalComposer.astro";
+
+const fkeys = [
+  { key: "F1", label: "WRITE", href: "/write/" },
+  { key: "F2", label: "CMS", href: "/admin/" },
+  { key: "F3", label: "BLOG", href: "/blog/" },
+  { key: "F4", label: "SUB", href: "/blog/#substack" },
+  { key: "F5", label: "HOME", href: "/" },
+  { key: "F6", label: "STUDY", href: "/studyhub/" },
+  { key: "F7", label: "GLOSS", href: "/glossary/" },
+  { key: "F8", label: "CONTACT", href: "/contact/" }
+];
+---
+<BaseLayout
+  title="Private Writing Desk | Amitesh Ray"
+  description="Private Markdown writing desk."
+  active="WRITE"
+  fkeys={fkeys}
+  noindex
+>
+  <header class="phero">
+    <div>
+      <span class="tag">PRIVATE · LOCAL AUTOSAVE</span>
+      <h1>Writing Desk</h1>
+    </div>
+    <p>
+      Draft in Markdown, preview the article, export a CMS-ready file or copy formatted content for Substack.
+    </p>
+  </header>
+
+  <section class="panel">
+    <div class="phead">
+      <h2><span>F1</span>Markdown Composer</h2>
+      <span class="meta">AR-COMPOSER-DRAFT</span>
+    </div>
+
+    <div class="pbody">
+      <TerminalComposer />
+    </div>
+  </section>
+</BaseLayout>

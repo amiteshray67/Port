@@ -1,0 +1,34 @@
+---
+import { withBase } from "@/lib/url";
+
+export type FKey = {
+  key: string;
+  label: string;
+  href: string;
+};
+
+interface Props {
+  active?: string;
+  fkeys?: FKey[];
+}
+
+const defaults: FKey[] = [
+  { key: "F1", label: "DES", href: "/#des" },
+  { key: "F2", label: "EXP", href: "/#exp" },
+  { key: "F3", label: "PROJ", href: "/#proj" },
+  { key: "F4", label: "CERT", href: "/#cert" },
+  { key: "F5", label: "TOOLS", href: "/#tools" },
+  { key: "F6", label: "BLOG", href: "/blog/" },
+  { key: "F7", label: "SUB", href: "/blog/#substack" },
+  { key: "F8", label: "CONTACT", href: "/contact/" }
+];
+
+const { active = "", fkeys = defaults } = Astro.props;
+---
+<nav class="fkeys" aria-label="Sections">
+  {fkeys.map((f) => (
+    <a class="fkey" href={withBase(f.href)} aria-current={active === f.label ? "page" : undefined}>
+      <b>{f.key}</b>{f.label}
+    </a>
+  ))}
+</nav>

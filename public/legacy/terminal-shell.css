@@ -1,0 +1,437 @@
+/* Shared Bloomberg-style shell for legacy HTML apps.
+   Kept deliberately low-specificity so legacy app layouts continue to work. */
+
+:root {
+  --ar-bg: #0a0a0a;
+  --ar-bg-soft: #0f0f0f;
+  --ar-panel: #121212;
+  --ar-panel-2: #181818;
+  --ar-panel-3: #202020;
+  --ar-text: #e9e6df;
+  --ar-muted: #a09c93;
+  --ar-faint: #6b685f;
+  --ar-line: #2a2a2a;
+  --ar-line-2: #3a3a3a;
+  --ar-accent: #ff9f1c;
+  --ar-accent-2: #ffb84d;
+  --ar-green: #2ecc71;
+  --ar-red: #ff5c5c;
+  --ar-blue: #5aa9ff;
+  --ar-shell-font: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ar-shell-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --ar-shell-top: 92px;
+}
+
+html[data-theme="light"],
+html.ar-light,
+body.ar-light {
+  --ar-bg: #f3f0e8;
+  --ar-bg-soft: #ece7db;
+  --ar-panel: #fffdf7;
+  --ar-panel-2: #faf6eb;
+  --ar-panel-3: #f1eadb;
+  --ar-text: #1a1a1a;
+  --ar-muted: #5b5850;
+  --ar-faint: #8a867b;
+  --ar-line: #d9d4c7;
+  --ar-line-2: #c4bead;
+  --ar-accent: #b45309;
+  --ar-accent-2: #92400e;
+  --ar-green: #15803d;
+  --ar-red: #b91c1c;
+  --ar-blue: #1d4ed8;
+}
+
+.ar-shell {
+  position: sticky;
+  top: 0;
+  z-index: 2147482000;
+  color: var(--ar-text);
+  background: var(--ar-bg);
+  border-bottom: 2px solid var(--ar-accent);
+  font-family: var(--ar-shell-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+.ar-shell * {
+  box-sizing: border-box;
+}
+
+.ar-shell a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ar-shell button,
+.ar-shell input {
+  font: inherit;
+}
+
+.ar-shell button {
+  cursor: pointer;
+}
+
+.ar-ticker {
+  height: 28px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--ar-line);
+  background: var(--ar-panel);
+  font: 12px/28px var(--ar-shell-mono);
+  white-space: nowrap;
+}
+
+.ar-ticker-track {
+  display: inline-block;
+  padding-left: 100%;
+  animation: arTicker 58s linear infinite;
+}
+
+.ar-ticker span {
+  margin-right: 34px;
+  color: var(--ar-muted);
+}
+
+.ar-ticker b {
+  color: var(--ar-text);
+  font-weight: 600;
+}
+
+.ar-ticker .up {
+  color: var(--ar-green);
+}
+
+.ar-ticker .down {
+  color: var(--ar-red);
+}
+
+@keyframes arTicker {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+.ar-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 8px 18px;
+}
+
+.ar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: max-content;
+  color: var(--ar-accent);
+  font: 700 13px var(--ar-shell-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.ar-brand small {
+  margin-left: 6px;
+  color: var(--ar-muted);
+  font-weight: 400;
+}
+
+.ar-search {
+  position: relative;
+  flex: 1;
+  min-width: 220px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--ar-line);
+  background: var(--ar-panel);
+  font: 12px var(--ar-shell-mono);
+}
+
+.ar-prompt {
+  padding: 0 8px 0 10px;
+  color: var(--ar-accent);
+}
+
+.ar-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ar-text);
+  text-transform: uppercase;
+}
+
+.ar-search input::placeholder {
+  color: var(--ar-faint);
+  text-transform: none;
+}
+
+.ar-go {
+  height: 100%;
+  border: 0;
+  border-left: 1px solid var(--ar-line);
+  padding: 0 12px;
+  background: transparent;
+  color: var(--ar-green);
+  font: 600 12px var(--ar-shell-mono);
+}
+
+.ar-results {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 2147482100;
+  border: 1px solid var(--ar-accent);
+  background: var(--ar-panel);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .45);
+}
+
+.ar-result {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 68px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--ar-text);
+  text-align: left;
+  padding: 10px;
+}
+
+.ar-result:hover,
+.ar-result.is-active {
+  background: var(--ar-accent);
+  color: #000;
+}
+
+.ar-result-code {
+  color: var(--ar-accent);
+  font: 600 11px var(--ar-shell-mono);
+}
+
+.ar-result:hover .ar-result-code,
+.ar-result.is-active .ar-result-code {
+  color: #000;
+}
+
+.ar-result strong {
+  display: block;
+  font: 700 13px var(--ar-shell-font);
+}
+
+.ar-result small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ar-muted);
+  font: 11px var(--ar-shell-font);
+}
+
+.ar-result:hover small,
+.ar-result.is-active small {
+  color: rgba(0, 0, 0, .72);
+}
+
+.ar-result em {
+  color: var(--ar-green);
+  font: 600 11px var(--ar-shell-mono);
+  font-style: normal;
+}
+
+.ar-empty {
+  padding: 14px;
+  color: var(--ar-muted);
+  font: 12px var(--ar-shell-mono);
+}
+
+.ar-clock {
+  color: var(--ar-muted);
+  font: 12px var(--ar-shell-mono);
+  white-space: nowrap;
+}
+
+.ar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ar-btn {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 1px solid var(--ar-line-2);
+  background: var(--ar-panel);
+  color: var(--ar-text);
+  font: 12px var(--ar-shell-mono);
+  white-space: nowrap;
+}
+
+.ar-btn:hover {
+  border-color: var(--ar-accent);
+  color: var(--ar-accent);
+}
+
+.ar-btn.primary {
+  color: #080808;
+  border-color: var(--ar-accent);
+  background: var(--ar-accent);
+  font-weight: 700;
+}
+
+.ar-fkeys {
+  display: flex;
+  gap: 4px;
+  max-width: 1360px;
+  margin: 0 auto;
+  overflow-x: auto;
+  padding: 0 18px 8px;
+  scrollbar-width: none;
+}
+
+.ar-fkeys::-webkit-scrollbar {
+  display: none;
+}
+
+.ar-fkey {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--ar-line);
+  background: var(--ar-panel);
+  color: var(--ar-muted);
+  font: 12px var(--ar-shell-mono);
+  white-space: nowrap;
+}
+
+.ar-fkey b {
+  color: var(--ar-accent);
+  font-weight: 600;
+}
+
+.ar-fkey:hover,
+.ar-fkey[aria-current="page"] {
+  border-color: var(--ar-accent);
+  background: var(--ar-accent);
+  color: #000;
+}
+
+.ar-fkey:hover b,
+.ar-fkey[aria-current="page"] b {
+  color: #000;
+}
+
+.ar-local-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  margin: 8px 0 0 18px;
+  padding: 0 9px;
+  border: 1px solid var(--ar-red);
+  background: rgba(255, 92, 92, .12);
+  color: var(--ar-red);
+  font: 700 11px var(--ar-shell-mono);
+  letter-spacing: .05em;
+}
+
+body.ar-shell-ready {
+  background: var(--ar-bg);
+}
+
+body.ar-shell-ready :where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--ar-accent);
+  outline-offset: 3px;
+}
+
+body.ar-shell-ready :where(.card, .panel, .resource-card, .topic-card) {
+  border-color: color-mix(in srgb, var(--ar-line) 85%, transparent);
+}
+
+body.ar-shell-ready :where(.btn, button, .button):not(.ar-btn):hover {
+  filter: brightness(1.04);
+}
+
+/* Hide the old top nav only on the legacy Study Hub home, where it duplicates the shell. */
+body.ar-page-study > .nav-bar {
+  display: none !important;
+}
+
+/* The CFA Program Level III app has its own left sidebar shell. Give it breathing room and suppress f-keys. */
+body.ar-l3-page .ar-fkeys {
+  display: none;
+}
+
+body.ar-l3-page .ar-shell {
+  position: relative;
+}
+
+body.ar-l3-page .shell {
+  min-height: calc(100vh - 64px);
+}
+
+/* Old gradient back bars are useful breadcrumbs but should not fight the shell. */
+body.ar-shell-ready #back-nav {
+  position: relative !important;
+  z-index: 10 !important;
+}
+
+@media (max-width: 920px) {
+  .ar-clock {
+    display: none;
+  }
+
+  .ar-brand small {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --ar-shell-top: 110px;
+  }
+
+  .ar-ticker {
+    display: none;
+  }
+
+  .ar-top {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+  }
+
+  .ar-search {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .ar-actions {
+    margin-left: auto;
+  }
+
+  .ar-btn span {
+    display: none;
+  }
+
+  .ar-result {
+    grid-template-columns: 52px 1fr;
+  }
+
+  .ar-result em {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-ticker-track {
+    animation: none;
+    padding-left: 0;
+  }
+}

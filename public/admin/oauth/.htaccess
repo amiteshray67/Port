@@ -1,0 +1,15 @@
+# GitHub must be able to return to this path without a Basic Auth challenge.
+# The PHP handler itself is protected by a session-bound, one-time OAuth state.
+AuthType None
+Require all granted
+
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow, noarchive"
+  Header always set Cache-Control "no-store, max-age=0"
+  Header always set Pragma "no-cache"
+  Header always set Expires "0"
+  Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>

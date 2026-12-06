@@ -1,0 +1,34 @@
+---
+import { staticIndex } from "@/data/searchIndex";
+import { getCollection } from "astro:content";
+import { withBase } from "@/lib/url";
+
+const posts = await getCollection("blog", ({ data }) => !data.draft);
+const blogEntries = posts.map((p) => ({
+  code: "POST",
+  title: p.data.title,
+  href: `/blog/${p.id}/`,
+  desc: p.data.description,
+  keywords: [...(p.data.tags ?? []), p.data.category, "blog", "article", "post"]
+}));
+
+const index = [...staticIndex, ...blogEntries].map((item) => ({
+  ...item,
+  href: withBase(item.href)
+}));
+---
+<form class="tsearch" id="tsearch" autocomplete="off" role="search">
+  <span class="tsearch__prompt">&gt;</span>
+  <input
+    id="tsearchInput"
+    type="search"
+    aria-label="Search portfolio"
+    placeholder="Type EXP, BLOG, SUBSTACK, EMI or search anything"
+  />
+  <button class="tsearch__go" type="submit" aria-label="Run command">&lt;GO&gt;</button>
+  <div class="tresults" id="tresults" role="listbox" aria-label="Search results" hidden>
+    <div class="tresults__inner" id="tresultsInner"></div>
+  </div>
+</form>
+<script is:inline type="application/json" id="searchData" set:html={JSON.stringify(index)}></script>
+<script>import "@/scripts/search.ts";</script>

@@ -1,0 +1,135 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Disclaimer from "@/components/Disclaimer.astro";
+import { readingTime } from "@/lib/reading";
+import { withBase } from "@/lib/url";
+
+interface Props {
+  title: string;
+  description: string;
+  pubDate: Date;
+  updatedDate?: Date;
+  category: string;
+  tags?: string[];
+  canonicalSubstack?: string;
+  cover?: string;
+  rawBody: string;
+}
+
+const {
+  title,
+  description,
+  pubDate,
+  updatedDate,
+  category,
+  tags = [],
+  canonicalSubstack,
+  cover,
+  rawBody
+} = Astro.props;
+
+const minutes = readingTime(rawBody);
+const site = (Astro.site ?? new URL("https://amiteshray.com")).origin;
+const jsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: title,
+  description,
+  datePublished: pubDate.toISOString(),
+  dateModified: (updatedDate ?? pubDate).toISOString(),
+  author: { "@type": "Person", name: "Amitesh Ray", url: site },
+  publisher: { "@type": "Person", name: "Amitesh Ray" },
+  mainEntityOfPage: new URL(Astro.url.pathname, site).href,
+  keywords: tags.join(", "),
+  ...(cover ? { image: new URL(cover, site).href } : {})
+});
+
+const dateFormat = new Intl.DateTimeFormat("en-IN", {
+  day: "2-digit",
+  month: "long",
+  year: "numeric",
+  timeZone: "Asia/Kolkata"
+});
+
+const fkeys = [
+  { key: "F1", label: "POST", href: Astro.url.pathname },
+  { key: "F2", label: "BLOG", href: "/blog/" },
+  { key: "F3", label: "SUB", href: "/blog/#substack" },
+  { key: "F4", label: "HOME", href: "/" },
+  { key: "F5", label: "STUDY", href: "/studyhub/" },
+  { key: "F6", label: "QBANK", href: "/qbank/" },
+  { key: "F7", label: "GLOSS", href: "/glossary/" },
+  { key: "F8", label: "CONTACT", href: "/contact/" }
+];
+---
+<BaseLayout
+  title={title.length > 46 ? title : `${title} | Amitesh Ray`}
+  description={description}
+  active="POST"
+  fkeys={fkeys}
+  image={cover}
+  ogType="article"
+>
+  <script slot="head" type="application/ld+json" is:inline set:html={jsonLd} />
+  <article class="panel">
+    <div class="phead">
+      <h2><span>POST</span>{category}</h2>
+      <span class="meta">{minutes} MIN READ</span>
+    </div>
+
+    <div class="pbody">
+      <div class="article">
+        <a class="mono muted" style="font-size:11px" href={withBase("/blog/")}>
+          ← BACK TO BLOG
+        </a>
+
+        <h1 style="margin-top:20px">{title}</h1>
+
+        <div class="byline">
+          <span>{dateFormat.format(pubDate)}</span>
+          {updatedDate && <span>UPDATED {dateFormat.format(updatedDate)}</span>}
+          <span>BY AMITESH RAY</span>
+          <span>{minutes} MIN READ</span>
+        </div>
+
+        {cover && (
+          <img
+            src={withBase(cover)}
+            alt={title}
+            width="1200"
+            height="630"
+            loading="eager"
+            style="width:100%;aspect-ratio:1200/630;object-fit:cover;border:1px solid var(--line);margin-bottom:24px"
+          />
+        )}
+
+        <div class="prose">
+          <slot />
+        </div>
+
+        {tags.length > 0 && (
+          <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:30px">
+            {tags.map((tag) => <span class="pill">{tag}</span>)}
+          </div>
+        )}
+
+        {canonicalSubstack && (
+          <p style="margin-top:24px">
+            <a class="btn" href={canonicalSubstack} target="_blank" rel="noopener">
+              Read on Substack
+            </a>
+          </p>
+        )}
+
+        <aside style="margin-top:30px;padding:16px;border:1px solid var(--line);background:var(--panel-2)">
+          <strong class="mono accent" style="font-size:11px">DISCLOSURE</strong>
+          <p class="muted" style="font-size:12.5px;line-height:1.65;margin:8px 0 0">
+            This essay is educational and does not express a public recommendation on any security. Personal holdings may overlap with broad sectors or themes discussed. Public writing remains subject to applicable employer pre-clearance and personal-account dealing policies.
+          </p>
+        </aside>
+      </div>
+    </div>
+  </article>
+
+  <Disclaimer />
+</BaseLayout>

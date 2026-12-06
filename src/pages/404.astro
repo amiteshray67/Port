@@ -1,0 +1,45 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { withBase } from "@/lib/url";
+
+Astro.response.status = 404;
+
+const fkeys = [
+  { key: "F1", label: "HOME", href: "/" },
+  { key: "F2", label: "BLOG", href: "/blog/" },
+  { key: "F3", label: "TOOLS", href: "/#tools" },
+  { key: "F4", label: "SUB", href: "/blog/#substack" },
+  { key: "F5", label: "STUDY", href: "/studyhub/" },
+  { key: "F6", label: "QBANK", href: "/qbank/" },
+  { key: "F7", label: "GLOSS", href: "/glossary/" },
+  { key: "F8", label: "CONTACT", href: "/contact/" }
+];
+---
+<BaseLayout
+  title="404 | Amitesh Ray"
+  description="The requested page could not be found."
+  active="HOME"
+  fkeys={fkeys}
+  noindex
+>
+  <section class="panel" style="margin-top:34px">
+    <div class="phead">
+      <h2><span>ERR</span>Route Not Found</h2>
+      <span class="meta">HTTP 404</span>
+    </div>
+
+    <div class="pbody" style="min-height:360px;display:grid;place-items:center;text-align:center">
+      <div>
+        <div class="mono accent" style="font-size:72px;line-height:1">404</div>
+        <h1 style="margin:18px 0 8px">That route does not exist.</h1>
+        <p class="muted" style="max-width:520px;margin:0 auto 22px">
+          Use the research bar, return home, or open the blog.
+        </p>
+        <div class="cta" style="justify-content:center">
+          <a class="btn primary" href={withBase("/")}>Return home</a>
+          <a class="btn" href={withBase("/blog/")}>Open blog</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

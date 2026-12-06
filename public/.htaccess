@@ -1,0 +1,91 @@
+# ───────────────────────────────────────────────────────────────
+# amiteshray.com — root configuration
+# Shipped from public/ into dist/ and mirrored to public_html.
+# NOTE: preview.yml deletes this file before mirroring a wa/** branch,
+# because the RedirectMatch rules below are absolute.
+# ───────────────────────────────────────────────────────────────
+
+Options -Indexes
+DirectoryIndex index.html index.php
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+</IfModule>
+
+# ── 301 redirects: Ideas Lab retired, memos are blog posts ──────
+# Specific routes first so /ideas does not swallow them.
+RedirectMatch 301 ^/ideas/voice-ai-os(\.html)?/?$      /blog/voice-ai-os/
+RedirectMatch 301 ^/ideas/what-if-i-die(\.html)?/?$    /blog/what-if-i-die/
+RedirectMatch 301 ^/ideas/index\.html$                 /blog/
+RedirectMatch 301 ^/ideas/?$                           /blog/
+RedirectMatch 301 ^/home/?$                            /
+RedirectMatch 301 ^/temp_changes\.html$                /
+
+# ── Security headers ────────────────────────────────────────────
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+# ── Compression ─────────────────────────────────────────────────
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml
+  AddOutputFilterByType DEFLATE application/javascript text/javascript
+  AddOutputFilterByType DEFLATE application/json application/xml
+  AddOutputFilterByType DEFLATE application/rss+xml image/svg+xml
+</IfModule>
+
+# ── Caching ─────────────────────────────────────────────────────
+# /_astro/* filenames carry a content hash, so they are immutable.
+# Everything else gets a short, safe cache because legacy filenames
+# (qbank.js, core.js) are NOT hashed and must be replaceable.
+<IfModule mod_rewrite.c>
+  RewriteRule ^_astro/ - [E=LONGCACHE:1]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set Cache-Control "public, max-age=31536000, immutable" env=LONGCACHE
+
+  <FilesMatch "\.(html|htm)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+
+  <FilesMatch "\.(jpg|jpeg|png|gif|webp|avif|svg|ico|woff|woff2)$">
+    Header setifempty Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+
+  <FilesMatch "\.(js|css)$">
+    Header setifempty Cache-Control "public, max-age=86400, must-revalidate"
+  </FilesMatch>
+
+  <FilesMatch "\.(json|xml)$">
+    Header setifempty Cache-Control "public, max-age=3600"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 hour"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+# ── Correct types for feeds and manifests ───────────────────────
+<IfModule mod_mime.c>
+  AddType application/rss+xml .xml
+  AddType application/json .json
+  AddType image/svg+xml .svg
+</IfModule>
+
+# ── Never serve dotfiles or credential files ────────────────────
+<FilesMatch "^\.">
+  Require all denied
+</FilesMatch>
+<FilesMatch "^(\.htpasswd.*|\.env.*|.*\.htpasswd)$">
+  Require all denied
+</FilesMatch>

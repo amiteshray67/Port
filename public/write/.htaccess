@@ -1,0 +1,15 @@
+# Protects /write/ after Astro outputs write/index.html beside this file.
+# AuthUserFile deliberately lives outside public_html.
+AuthType Basic
+AuthName "Amitesh Ray — Private Writing Desk"
+AuthUserFile /home/u402447732/.htpasswd-private
+Require valid-user
+
+Options -Indexes
+
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow, noarchive"
+  Header always set Cache-Control "private, no-store, max-age=0"
+  Header always set Pragma "no-cache"
+  Header always set Expires "0"
+</IfModule>

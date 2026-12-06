@@ -1,0 +1,97 @@
+---
+import { profile } from "@/data/profile";
+import { getSubstackPosts } from "@/lib/substack";
+
+const configured = !profile.substack.includes("YOURNAME");
+const publication = profile.substack.replace(/\/+$/, "");
+const posts = configured ? await getSubstackPosts(publication, 4) : [];
+
+const dateFormat = new Intl.DateTimeFormat("en-IN", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Kolkata"
+});
+
+function displayDate(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : dateFormat.format(date);
+}
+---
+<section class="panel reveal" id="substack">
+  <div class="phead">
+    <h2><span>F7</span>Substack</h2>
+    <span class="meta">{configured ? "NEWSLETTER · EXTERNAL PLATFORM" : "SETUP REQUIRED"}</span>
+  </div>
+
+  <div class="pbody">
+    {configured ? (
+      <div class="sub-grid">
+        <div>
+          <span class="tag">EMAIL BRIEF</span>
+          <h3 style="margin:14px 0 8px;font-size:24px;line-height:1.15">
+            Finance, operations and automation without the noise.
+          </h3>
+          <p class="muted" style="margin:0 0 18px">
+            Longer essays and periodic notes delivered through Substack.
+          </p>
+
+          <div class="sub-embed">
+            <iframe
+              src={`${publication}/embed`}
+              width="480"
+              height="150"
+              title="Subscribe to Amitesh Ray on Substack"
+              loading="lazy"
+            ></iframe>
+          </div>
+
+          <p style="margin:12px 0 0">
+            <a class="btn" href={publication} target="_blank" rel="noopener">
+              Open publication
+            </a>
+          </p>
+        </div>
+
+        <div>
+          <div class="role">LATEST FROM SUBSTACK</div>
+
+          {posts.length ? (
+            <div class="sub-feed">
+              {posts.map((post) => (
+                <a href={post.link} target="_blank" rel="noopener">
+                  <span class="date">{displayDate(post.pubDate)}</span>
+                  <span>
+                    <strong>{post.title}</strong>
+                    {post.description && (
+                      <small style="display:block;margin-top:4px;color:var(--muted)">
+                        {post.description}
+                      </small>
+                    )}
+                  </span>
+                </a>
+              ))}
+            </div>
+          ) : (
+            <div class="card" style="min-height:160px">
+              <span class="code">FEED STATUS</span>
+              <h3>The publication is connected.</h3>
+              <p>
+                The latest-post feed was unavailable during this build. The subscription form and publication link still work.
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    ) : (
+      <div class="card" style="min-height:190px">
+        <span class="code">CONFIGURATION REQUIRED</span>
+        <h3>Substack has not been connected yet.</h3>
+        <p>
+          Replace the placeholder in <code>src/data/profile.ts</code> with the real publication URL. The next scheduled build will add the subscription form and latest-post feed.
+        </p>
+        <span class="foot">Current value: YOURNAME.substack.com</span>
+      </div>
+    )}
+  </div>
+</section>

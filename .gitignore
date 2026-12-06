@@ -13,12 +13,14 @@ Thumbs.db
 *.swp
 *.swo
 
-# Node modules
+# Node
 node_modules/
+npm-debug.log*
 
-# Build directories
+# Astro
 dist/
-build/
+.astro/
+.output/
 
 # Environment variables
 .env
@@ -27,7 +29,17 @@ build/
 .env.test.local
 .env.production.local
 
-# CFA Library PDFs — uploaded via FTP, not committed (large + copyrighted)
-library/pdfs/*.pdf
-library/pdfs/*.PDF
-studyhub/cfa-l3/sync_data/
+# Never commit credentials for the private gate or the OAuth proxy
+.htpasswd
+.htpasswd-*
+.decap-oauth.php
+
+# Large or licensed assets — uploaded by FTP, not committed
+public/library/pdfs/*.pdf
+public/library/pdfs/*.PDF
+public/studyhub/assets/notes/*.pdf
+public/studyhub/assets/notes/*.jpg
+public/studyhub/assets/seed_explainers.js
+public/studyhub/cfa-l3/sync_data/
+public/assets/Amitesh_Ray_Resume.pdf
+public/assets/images/profile.jpg

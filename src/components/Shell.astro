@@ -1,0 +1,32 @@
+---
+import Ticker from "@/components/Ticker.astro";
+import ResearchBar from "@/components/ResearchBar.astro";
+import FKeys, { type FKey } from "@/components/FKeys.astro";
+import { profile } from "@/data/profile";
+import { withBase } from "@/lib/url";
+
+interface Props {
+  active?: string;
+  fkeys?: FKey[];
+}
+const { active = "", fkeys } = Astro.props;
+const substackReady = !profile.substack.includes("YOURNAME");
+---
+<Ticker metrics={profile.metrics} />
+<header class="topbar">
+  <div class="cmd-row">
+    <a class="brand" href={withBase("/")} aria-label="Amitesh Ray home">
+      AMITESH RAY <small>FIN · MO · RESEARCH</small>
+    </a>
+    <ResearchBar />
+    <time class="clock" id="clock">--:--:-- IST</time>
+    <div class="actions">
+      <button class="sbtn" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+        <span id="themeLabel">Light</span>
+      </button>
+      {substackReady && <a class="sbtn" href={withBase("/blog/#substack")}><span>Substack</span></a>}
+      <a class="sbtn primary" href={withBase("/contact/#connect")}><span>Connect</span></a>
+    </div>
+  </div>
+  <FKeys active={active} fkeys={fkeys} />
+</header>

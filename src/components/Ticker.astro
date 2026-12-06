@@ -1,0 +1,15 @@
+---
+type Metric = readonly [string, string, string];
+interface Props {
+  metrics: readonly Metric[];
+}
+const { metrics } = Astro.props;
+const loop = [...metrics, ...metrics];
+---
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    {loop.map((m) => (
+      <span>{m[0]} <b class={m[2]}>{m[1]}</b></span>
+    ))}
+  </div>
+</div>

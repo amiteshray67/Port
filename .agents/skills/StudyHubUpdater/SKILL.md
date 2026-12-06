@@ -13,10 +13,10 @@ description: >-
 
 | Asset | Path |
 |---|---|
-| Study Hub Root | `_port_repo/studyhub/` |
-| Notes (images/PDFs) | `_port_repo/studyhub/assets/notes/` |
-| Explainers data | `_port_repo/studyhub/assets/seed_explainers.js` |
-| Main App UI | `_port_repo/studyhub/cfa-l2.html` |
+| Study Hub Root | `public/studyhub/` |
+| Notes (images/PDFs) | `public/studyhub/assets/notes/` |
+| Explainers data | `public/studyhub/assets/seed_explainers.js` |
+| Main App UI | `public/studyhub/cfa-l2.html` |
 | Mac repo path | `/Users/amiteshray/Documents/Claude/Projects/CFA PREP/_port_repo` |
 | Sandbox repo path | `/sessions/determined-nifty-allen/mnt/CFA PREP/_port_repo` |
 
@@ -91,7 +91,7 @@ cp /tmp/${PREFIX}-*.jpg "$NOTES_DIR/"
 ```python
 import re
 
-html_path = "/sessions/determined-nifty-allen/mnt/CFA PREP/_port_repo/studyhub/cfa-l2.html"
+html_path = "/sessions/determined-nifty-allen/mnt/CFA PREP/_port_repo/public/studyhub/cfa-l2.html"
 with open(html_path, "r") as f:
     content = f.read()
 
@@ -116,7 +116,7 @@ print("PAGE_IMAGES updated")
 ```python
 import pdfplumber
 
-notes_dir = "/sessions/determined-nifty-allen/mnt/CFA PREP/_port_repo/studyhub/assets/notes"
+notes_dir = "/sessions/determined-nifty-allen/mnt/CFA PREP/_port_repo/public/studyhub/assets/notes"
 with pdfplumber.open(f"{notes_dir}/<SubjectName>.pdf") as pdf:
     for i, page in enumerate(pdf.pages, 1):
         text = page.extract_text() or ""
@@ -218,7 +218,7 @@ do shell script "cd '/Users/amiteshray/Documents/Claude/Projects/CFA PREP/_port_
 
 ## Workflow B — New Note Images (JPG/PNG direct upload)
 
-1. Copy to `_port_repo/studyhub/assets/notes/<prefix>-<nn>.jpg`
+1. Copy to `_port_repo/public/studyhub/assets/notes/<prefix>-<nn>.jpg`
 2. Add entry to `PAGE_IMAGES`: `"<prefix>-<nn>": "./assets/notes/<prefix>-<nn>.jpg"`
 3. Update relevant `INDEX` entry `pages:[]`
 4. Run Step 5 (validate), Step 6 (FTPS), Step 7 (git)

@@ -1,0 +1,17 @@
+# Decap CMS is private. GitHub still controls repository write access,
+# but Basic Auth keeps the editor itself out of public view.
+AuthType Basic
+AuthName "Amitesh Ray — Content Admin"
+AuthUserFile /home/u402447732/.htpasswd-private
+Require valid-user
+
+Options -Indexes
+DirectoryIndex index.html
+
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow, noarchive"
+  Header always set Cache-Control "private, no-store, max-age=0"
+  Header always set Pragma "no-cache"
+  Header always set Expires "0"
+  Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>
