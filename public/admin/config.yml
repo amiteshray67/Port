@@ -10,7 +10,7 @@ publish_mode: editorial_workflow
 
 site_url: https://amiteshray.com
 display_url: https://amiteshray.com
-logo_url: https://amiteshray.com/assets/images/profile.jpg
+logo_url: https://amiteshray.com/assets/images/amitesh-ray-profile.jpg
 
 media_folder: public/uploads
 public_folder: /uploads

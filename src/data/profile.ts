@@ -1,7 +1,7 @@
 export const profile = {
   name: "Amitesh Ray",
   tagline: "Let's Unravel Finance Together",
-  photo: "/assets/images/profile.jpg",
+  photo: "/assets/images/amitesh-ray-profile.jpg",
   resume: "/assets/Amitesh_Ray_Resume.pdf",
   website: "https://amiteshray.com",
   employer: "Arcesium",
