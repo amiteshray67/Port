@@ -35,6 +35,7 @@ export const experience: ExperienceItem[] = [
       "Saved up to <b>70% billable hours</b> in selected workflows.",
       "Automated FX-rate computation and catastrophe-bond creation, cutting manual effort by <b>20%</b>.",
       "Tools: <b>Python, Excel/VBA and LLM tooling</b> used to turn repetitive checks into reviewable workflows.",
+      "Hands-on with <b>Claude Code, Hermes Agent, n8n workflows and agentic workflows</b> for building and orchestrating AI-assisted processes.",
       "Owning an <b>AI-based ticket-management implementation</b> across allotted clients (ongoing three-month project)."
     ]
   },
